@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Background Remover Studio | 100% Private On-Device AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="studio-header">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <i data-lucide="wand-2"></i>
+          </div>
+          <div>
+            <h1 class="logo-title">AI Background Remover <span class="gradient-text">Studio</span></h1>
+            <p class="logo-subtitle">次世代オンデバイスAI 背景透明化・合成ツール</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <div class="badge badge-privacy">
+            <i data-lucide="shield-check"></i>
+            <span>100% Private (ブラウザ内処理)</span>
+          </div>
+          <div class="badge badge-tech">
+            <i data-lucide="cpu"></i>
+            <span>WebAssembly Powered</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="studio-main">
+        <!-- Drop Zone (Initial State) -->
+        <section id="drop-zone-section" class="drop-zone-container">
+          <div id="drop-zone" class="drop-zone">
+            <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp, image/avif" hidden />
+            <div class="drop-zone-content">
+              <div class="upload-icon-wrapper">
+                <i data-lucide="image-plus" class="upload-icon"></i>
+                <div class="icon-glow"></div>
+              </div>
+              <h2 class="drop-title">ここに画像をドラッグ＆ドロップ</h2>
+              <p class="drop-desc">または <button id="browse-btn" class="text-btn">ファイルを選択</button> からアップロード</p>
+              <div class="supported-formats">
+                <span>対応フォーマット: PNG, JPG, WEBP, AVIF</span>
+                <span class="dot">•</span>
+                <span>クリップボード貼り付け対応 (<kbd>Cmd/Ctrl</kbd> + <kbd>V</kbd>)</span>
+              </div>
+            </div>
+            
+            <!-- Sample Images -->
+            <div class="sample-section">
+              <span class="sample-label">サンプル画像でテストする:</span>
+              <div class="sample-chips">
+                <button class="sample-chip" data-sample="signature">
+                  <i data-lucide="pen-tool"></i> 署名・手書きサイン
+                </button>
+                <button class="sample-chip" data-sample="portrait">
+                  <i data-lucide="user"></i> ポートレート・人物
+                </button>
+                <button class="sample-chip" data-sample="product">
+                  <i data-lucide="shopping-bag"></i> プロダクト・商品
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Studio Workspace (Hidden initially) -->
+        <section id="workspace-section" class="workspace-container hidden">
+          <!-- Left Control Panel -->
+          <aside class="control-panel">
+            <div class="panel-section">
+              <h3 class="panel-title"><i data-lucide="layers"></i> 背景スタイル</h3>
+              <div class="bg-type-tabs">
+                <button class="bg-tab active" data-bg-type="transparent">
+                  <span class="checker-icon"></span> 透明
+                </button>
+                <button class="bg-tab" data-bg-type="color">
+                  <i data-lucide="palette"></i> 単色
+                </button>
+                <button class="bg-tab" data-bg-type="gradient">
+                  <i data-lucide="sparkles"></i> グラデーション
+                </button>
+                <button class="bg-tab" data-bg-type="image">
+                  <i data-lucide="image"></i> 画像合成
+                </button>
+              </div>
+
+              <!-- Transparent options -->
+              <div id="panel-transparent" class="bg-options-content">
+                <p class="option-desc">チェッカーボード柄（透明背景）でプレビュー表示中。PNGまたはWEBPエクスポートで透明背景になります。</p>
+              </div>
+
+              <!-- Color options -->
+              <div id="panel-color" class="bg-options-content hidden">
+                <label class="option-label">カラーパレット</label>
+                <div class="color-grid">
+                  <button class="color-btn" style="background: #ffffff;" data-color="#ffffff" title="White"></button>
+                  <button class="color-btn" style="background: #0f172a;" data-color="#0f172a" title="Studio Black"></button>
+                  <button class="color-btn" style="background: #ef4444;" data-color="#ef4444" title="Red"></button>
+                  <button class="color-btn" style="background: #3b82f6;" data-color="#3b82f6" title="Blue"></button>
+                  <button class="color-btn" style="background: #10b981;" data-color="#10b981" title="Emerald"></button>
+                  <button class="color-btn" style="background: #8b5cf6;" data-color="#8b5cf6" title="Purple"></button>
+                  <button class="color-btn" style="background: #ec4899;" data-color="#ec4899" title="Pink"></button>
+                  <button class="color-btn" style="background: #f59e0b;" data-color="#f59e0b" title="Amber"></button>
+                </div>
+                <div class="custom-color-picker">
+                  <label for="hex-color-input">カスタムカラー:</label>
+                  <input type="color" id="color-picker-input" value="#ffffff" />
+                  <input type="text" id="hex-color-input" value="#ffffff" maxlength="7" />
+                </div>
+              </div>
+
+              <!-- Gradient options -->
+              <div id="panel-gradient" class="bg-options-content hidden">
+                <label class="option-label">グラデーションプリセット</label>
+                <div class="gradient-grid">
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);" data-gradient="linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)" title="Cyberpunk"></button>
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2dd4bf 100%);" data-gradient="linear-gradient(135deg, #3b82f6 0%, #2dd4bf 100%)" title="Ocean Vibe"></button>
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #f97316 0%, #eab308 100%);" data-gradient="linear-gradient(135deg, #f97316 0%, #eab308 100%)" title="Sunset"></button>
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%);" data-gradient="linear-gradient(135deg, #0f172a 0%, #334155 100%)" title="Dark Slate"></button>
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);" data-gradient="linear-gradient(135deg, #ff007f 0%, #7928ca 100%)" title="Neon Night"></button>
+                  <button class="gradient-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);" data-gradient="linear-gradient(135deg, #059669 0%, #10b981 100%)" title="Emerald Glow"></button>
+                </div>
+              </div>
+
+              <!-- Custom Image options -->
+              <div id="panel-image" class="bg-options-content hidden">
+                <label class="option-label">合成用背景写真アップロード</label>
+                <input type="file" id="bg-image-input" accept="image/*" hidden />
+                <button id="upload-bg-btn" class="secondary-btn w-full">
+                  <i data-lucide="upload-cloud"></i> 背景画像を選択
+                </button>
+                <div id="custom-bg-preview-wrapper" class="hidden mt-3">
+                  <span class="text-xs text-slate-400">現在選択中の背景:</span>
+                  <div class="custom-bg-thumb" id="custom-bg-thumb"></div>
+                  <button id="clear-custom-bg-btn" class="text-xs text-red-400 hover:underline mt-1">削除</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shadow Effect Section -->
+            <div class="panel-section">
+              <h3 class="panel-title"><i data-lucide="sun"></i> ドロップシャドー効果</h3>
+              <div class="switch-row">
+                <label for="shadow-toggle">シャドーを付与</label>
+                <input type="checkbox" id="shadow-toggle" class="toggle-switch" />
+              </div>
+              <div id="shadow-controls" class="shadow-controls hidden">
+                <div class="slider-group">
+                  <label>ぼかし (Blur): <span id="shadow-blur-val">15</span>px</label>
+                  <input type="range" id="shadow-blur" min="0" max="50" value="15" />
+                </div>
+                <div class="slider-group">
+                  <label>距離 (Distance): <span id="shadow-dist-val">10</span>px</label>
+                  <input type="range" id="shadow-dist" min="0" max="50" value="10" />
+                </div>
+                <div class="slider-group">
+                  <label>不透明度 (Opacity): <span id="shadow-opacity-val">40</span>%</label>
+                  <input type="range" id="shadow-opacity" min="0" max="100" value="40" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Export Section -->
+            <div class="panel-section export-section">
+              <h3 class="panel-title"><i data-lucide="download"></i> エクスポート</h3>
+              <div class="format-select-group">
+                <label>保存形式:</label>
+                <select id="export-format" class="format-select">
+                  <option value="image/png">PNG (透明背景対応・推奨)</option>
+                  <option value="image/webp">WEBP (高圧縮・透明対応)</option>
+                  <option value="image/jpeg">JPG (合成背景込み・高品質)</option>
+                </select>
+              </div>
+              <button id="download-btn" class="primary-btn download-btn">
+                <i data-lucide="download-cloud"></i> 画像をダウンロード
+              </button>
+              <button id="new-image-btn" class="secondary-btn w-full mt-2">
+                <i data-lucide="rotate-ccw"></i> 別の画像を処理する
+              </button>
+            </div>
+          </aside>
+
+          <!-- Center Canvas & Preview -->
+          <div class="canvas-area">
+            <!-- View Mode Selector -->
+            <div class="view-mode-toolbar">
+              <div class="view-mode-group">
+                <button class="view-btn active" data-view="slider">
+                  <i data-lucide="columns"></i> Before / After スライダー
+                </button>
+                <button class="view-btn" data-view="side-by-side">
+                  <i data-lucide="split"></i> 並べて比較
+                </button>
+                <button class="view-btn" data-view="result">
+                  <i data-lucide="check-square"></i> 合成結果のみ
+                </button>
+              </div>
+              <div class="zoom-controls">
+                <button id="zoom-out-btn" class="icon-btn" title="縮小"><i data-lucide="zoom-out"></i></button>
+                <span id="zoom-level">100%</span>
+                <button id="zoom-in-btn" class="icon-btn" title="拡大"><i data-lucide="zoom-in"></i></button>
+                <button id="zoom-reset-btn" class="icon-btn" title="リセット"><i data-lucide="maximize-2"></i></button>
+              </div>
+            </div>
+
+            <!-- Preview Stage -->
+            <div class="preview-stage" id="preview-stage">
+              <!-- Loading / Processing Overlay -->
+              <div id="processing-overlay" class="processing-overlay hidden">
+                <div class="processing-card">
+                  <div class="spinner-container">
+                    <div class="spinner-ring"></div>
+                    <i data-lucide="wand-2" class="spinner-icon"></i>
+                  </div>
+                  <h4 id="progress-status" class="progress-status">AIモデルを準備中...</h4>
+                  <p id="progress-detail" class="progress-detail">初回はブラウザ内AIモデルのキャッシュ構築を行います（約10〜20秒）</p>
+                  <div class="progress-bar-bg">
+                    <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                  </div>
+                  <span id="progress-percent" class="progress-percent">0%</span>
+                </div>
+              </div>
+
+              <!-- 1. Slider Mode Container -->
+              <div id="view-slider" class="view-container">
+                <div class="comparison-slider-wrapper" id="slider-wrapper">
+                  <!-- Background layer (Result + Custom BG) -->
+                  <div class="slider-image-layer result-layer" id="slider-result-layer">
+                    <canvas id="canvas-result-slider"></canvas>
+                  </div>
+                  <!-- Foreground layer (Original Image) -->
+                  <div class="slider-image-layer original-layer" id="slider-original-layer">
+                    <canvas id="canvas-original-slider"></canvas>
+                  </div>
+                  <!-- Divider Handle -->
+                  <div class="slider-divider" id="slider-divider">
+                    <div class="divider-line"></div>
+                    <div class="divider-handle">
+                      <i data-lucide="chevrons-left-right"></i>
+                    </div>
+                  </div>
+                  <!-- Labels -->
+                  <span class="slider-label label-before">Before (オリジナル)</span>
+                  <span class="slider-label label-after">After (背景透明化)</span>
+                </div>
+              </div>
+
+              <!-- 2. Side-by-Side Mode Container -->
+              <div id="view-side-by-side" class="view-container hidden">
+                <div class="side-by-side-grid">
+                  <div class="sbs-pane">
+                    <span class="pane-badge">Before</span>
+                    <div class="sbs-canvas-wrapper">
+                      <canvas id="canvas-original-sbs"></canvas>
+                    </div>
+                  </div>
+                  <div class="sbs-pane">
+                    <span class="pane-badge after">After (透明化・合成)</span>
+                    <div class="sbs-canvas-wrapper" id="sbs-result-wrapper">
+                      <canvas id="canvas-result-sbs"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Result Only Mode Container -->
+              <div id="view-result" class="view-container hidden">
+                <div class="single-result-wrapper" id="single-result-wrapper">
+                  <canvas id="canvas-result-single"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="studio-footer">
+        <p>AI Background Remover Studio • 100% Client-Side WebAssembly powered by <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">@imgly/background-removal</a></p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
